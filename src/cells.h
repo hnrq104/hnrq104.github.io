@@ -80,7 +80,7 @@ static Cell cells[] = {
 		.color = {255, 0, 100, 255},
 		.chase_speed = 120,
 		.fullTime = {10, 3},
-		.appetite = {1, 0},
+		.appetite = {1, 1},
 		.spin = 0.6,
 		.chase_spin = 3.5,
 		.radius = 13,
@@ -139,5 +139,31 @@ static Cell cells[] = {
 	},
 
 	
+	/*
+	Samuel
+	Rosado
+	Um pouco menor
+	tranquilo
+	*/
 
+	{
+		.name = "Samuel",
+		.color = { 255, 176, 210, 255},
+		.radius = 13,
+	},
+
+	/*
+	Fran
+	Azul bebê
+	um pouco maior
+	bem devagar ;)
+	*/
+
+	{
+		.name = "Fran",
+		.color = { 176, 234, 255, 255},
+		.speed = 20,
+		.chase_speed = 40,
+		.spin = 0.2,
+	},
 };

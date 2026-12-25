@@ -37,7 +37,7 @@
 #define APPETITE     (Range){ 2, 0 }    // pieces of food it takes to get full
 #define FULL_TIME    (Range){ 20, 5 }   // seconds until hungry again: 8 to 16
 
-#define FOOD_RATE    0.8f    // average per second, per million square CSS pixels
+#define FOOD_RATE    1.f    // average per second, per million square CSS pixels
 #define FOOD_RADIUS  4
 #define FOOD_MARGIN  20      // no food this close to the walls: cells can't reach it
 #define FOOD_COLOR   (Color){ 214, 110, 80, 255 }
