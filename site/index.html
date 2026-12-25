@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>aquário</title>
+<title>henrique</title>
 <style>
   html { background: #eaf4f4; }   /* keep in sync with WATER in src/main.c */
-  body { margin: 0; color: #1c2b2b; font: 1.1rem/1.6 Georgia, serif; }
+  body { margin: 0; color: #1c2b2b; font: 1rem/1.6 Georgia, serif; }
   main { max-width: 22rem; padding: 3rem 2.5rem; }
   /* !important: the GLFW layer writes inline sizes on the canvas */
   #canvas {
@@ -18,8 +18,69 @@
 <body>
 <canvas id="canvas" aria-hidden="true"></canvas>
 <main>
-  <h1>aquário</h1>
-  <p>A small tank of cells.</p>
+  <h1>aquário do henrique</h1>
+
+  <h3>about this site and my friends</h3>
+
+  <p>
+    i made this aquarium to keep representations of my most dear friends in. 
+    i don't know if they necessairly enjoy being here. perpetually searching for 
+    poisson point processed food and bumping to each other.
+  </p>
+
+  <p>
+    my friends all have individual <b>names</b>, appetites and "siesta times". 
+    after eating till full, they wander a bit in a damped brownian motion while digesting. 
+    their eyes follow their movement though, i find it a bit weird ;).
+  </p>
+
+  <p>
+    some of my friends i met while doing my masters in pure math at <b>IMPA</b>, others i met 
+    during my bachelor's in computer science at <b>UFRJ</b>. i keep good memories of both places!
+  </p>
+
+  <p>
+    on the mathsy side of things, i study probabilistic combinatorics, its techniques and its applications on
+    random graph theory, ramsey theory, extremal graph theory and related fields. i try to envangelize a bunch of 
+    these friends into it but some seem to be more interested in other areas :p
+  </p>
+
+  <p>
+    but jokes aside, i really enjoy mathematics, and any beautiful problem (which i understand) will catch my attention,
+    my focus stands in combinatorics and probability but i am always happy to learn something new and,
+    most importantly, new techniques - please share some with me ;)
+  </p>
+
+  <p>
+    eventually you might find some papers or surveys on this website, i don't really know what i want to do with it,
+    for now i really like to see my friends floating about.
+  </p>
+
+  <h3>a bit about my current favorite stuff</h3>
+  <p>
+    <b>current favorite poem:</b> 
+    <a href="https://en.wikipedia.org/wiki/The_Tyger">The Tyger</a>  (as of 25/12/2026 12:04)
+  </p>
+  <p>
+    <b>current favorite book:</b> 
+    <a href="https://en.wikipedia.org/wiki/On_the_Genealogy_of_Morality">On the Genealogy of Morality</a> (as of 25/12/2026 12:05)
+  </p>
+
+  <p>
+    <b>current favorite song:</b>
+    <a href="https://www.youtube.com/watch?v=jeQ-5nP0lfg&list=RDjeQ-5nP0lfg&start_radio=1">Sour Milk Sea (Esher Demo)</a> (as of 25/12/2026 12:08)
+  </p>
+
+
+
+  <h4>a little bit about how this website was built</h4>
+  <p>
+    this app was made using raylib and runs on webassembly. it was made using A.I tools, which may spook some of my friends off. 
+    i have a very strict policy when it comes to AI, i like to understand every itsy-bit of code and what it does.
+    in this case it helped me a ton: setting up raylib and compiling to wasm, writing up the microscopic html+css template,
+    setting up github pages, and even writing most of the code with my supervision. i couldn't do all these tasks so fast
+    and so i won't take credit for it. there are some weird stuff as well - i'm defining my friends on a header file ;)
+  </p>
 </main>
 <script>
   // The GLFW layer swallows keys such as Tab for the whole window. The tank
