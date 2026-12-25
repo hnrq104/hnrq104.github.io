@@ -13,7 +13,7 @@
 #define INK   (Color){ 28, 43, 43, 255 }
 
 // Sizes are in CSS pixels, or relative to a cell's radius where noted.
-#define CELL_RADIUS  18
+#define CELL_RADIUS  17
 #define GRID_SPACING 40
 #define ARM_COUNT    12
 #define ARM_POINTS   12
@@ -22,7 +22,6 @@
 #define ARM_SWING    0.13f   // x radius, how far the squiggle goes sideways
 #define ARM_SPEED    3.0f    // how fast the squiggles wave, 0 stops them
 #define ARM_SPIN     0.3f    // how fast the arms circle the body, in radians per second
-
 
 #define NAME_SIZE    20      // multiples of 10 look sharpest with raylib's font
 #define OTHER_INFO_SIZE 10   // font size of the rest of the information
@@ -35,14 +34,16 @@
 #define BOUNCE       0.8f    // 1 = cells bounce off at full speed, 0 = no bounce
 
 // Hunger of the cells that don't set their own in cells.h: { mean, spread }
-#define APPETITE     (Range){ 1, 0 }    // pieces of food it takes to get full
-#define FULL_TIME    (Range){ 12, 4 }   // seconds until hungry again: 8 to 16
+#define APPETITE     (Range){ 2, 0 }    // pieces of food it takes to get full
+#define FULL_TIME    (Range){ 20, 5 }   // seconds until hungry again: 8 to 16
 
-#define FOOD_RATE    0.3f    // average per second, per million square CSS pixels
+#define FOOD_RATE    0.8f    // average per second, per million square CSS pixels
 #define FOOD_RADIUS  4
 #define FOOD_MARGIN  20      // no food this close to the walls: cells can't reach it
 #define FOOD_COLOR   (Color){ 214, 110, 80, 255 }
-#define MAX_FOOD     64
+#define MAX_FOOD     20
+#define STARTING_FOODS 5
+
 
 typedef struct { float mean, spread; } Range;   // uniform on mean +- spread
 
@@ -51,7 +52,8 @@ typedef struct {
     Vector2 pos;     // CSS pixels
     Vector2 vel;     // CSS pixels per second
     float radius;
-    float spin;
+    float spin;      // spin speed
+    float chase_spin; // spin when hungry
     float phase;     // so that cells don't wave in unison
     Color color;
     float shift;     // degrees of hue per second
@@ -124,12 +126,16 @@ static void InitCells(void)
         Cell *c = &cells[i];
         c->phase = 2.4f*i;
         if (c->radius == 0) c->radius = CELL_RADIUS;
-        if (c->pos.x == 0 && c->pos.y == 0)
-            c->pos = (Vector2){ (float)GetRandomValue(0, (int)width),
-                                (float)GetRandomValue(0, (int)height) };
-        if(c->spin == 0) {
-            c->spin = ARM_SPIN;
+        if (c->pos.x == 0 && c->pos.y == 0) {
+            c->pos = (Vector2){ 
+                (float)GetRandomValue(0, (int)width),
+                (float)GetRandomValue(0, (int)height),
+            };
         }
+        
+        if (c->spin == 0) c->spin = ARM_SPIN;
+        if (c->chase_spin == 0) c->chase_spin = c->spin;
+
         if (c->speed == 0) c->speed = CELL_SPEED;
         if (c->chase_speed == 0) c->chase_speed = CHASE_SPEED;
         if (c->appetite.mean == 0) c->appetite = APPETITE;
@@ -138,13 +144,26 @@ static void InitCells(void)
     }
 }
 
+static void addFood(void){
+    if (foodCount == MAX_FOOD) return;
+    float w = fmaxf(0, width - 2*FOOD_MARGIN);
+    float h = fmaxf(0, height - 2*FOOD_MARGIN);
+    food[foodCount++] = (Food){
+            .pos = { FOOD_MARGIN + w*RandomUniform(), FOOD_MARGIN + h*RandomUniform() },
+    };
+}
+
 static void InitFood(void)
-{
+{   
+    for (int i = 0; i < STARTING_FOODS; i++){
+        addFood();
+    }
     foodClock = RandomExponential();
 }
 
+
 static void RemoveFood(int i)
-{
+{     
     food[i] = food[--foodCount];   // the last one takes its place
 }
 
@@ -166,10 +185,7 @@ static void UpdateFood(float dt)
     foodClock -= FOOD_RATE*(w*h/1e6f)*dt;
     while (foodClock <= 0) {
         foodClock += RandomExponential();
-        if (foodCount == MAX_FOOD) continue;   // full: this one is lost
-        food[foodCount++] = (Food){
-            .pos = { FOOD_MARGIN + w*RandomUniform(), FOOD_MARGIN + h*RandomUniform() },
-        };
+        addFood();
     }
 }
 
@@ -320,9 +336,10 @@ static void DrawCell(const Cell *c)
     float r = c->radius*scale;
     Color color = ShiftHue(c->color, c->shift*elapsed);
 
+    float spin_speed = IsHungry(c) ? c->chase_spin : c->spin;
+
     for (int i = 0; i < ARM_COUNT; i++)
-        // DrawArm(p, r, 2*PI*i/ARM_COUNT + ARM_SPIN*elapsed, c->phase + 2*i, color);
-        DrawStraightArm(p,r,2*PI*i/ARM_COUNT + ARM_SPIN*elapsed, color);
+        DrawStraightArm(p,r,2*PI*i/ARM_COUNT + spin_speed*elapsed, color);
     DrawCircleV(p, r, color);
 
     // The pupils look where the cell is going.
