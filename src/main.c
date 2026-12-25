@@ -23,7 +23,9 @@
 #define ARM_SPEED    3.0f    // how fast the squiggles wave, 0 stops them
 #define ARM_SPIN     0.3f    // how fast the arms circle the body, in radians per second
 
+
 #define NAME_SIZE    20      // multiples of 10 look sharpest with raylib's font
+#define OTHER_INFO_SIZE 10   // font size of the rest of the information
 
 #define CELL_SPEED   30      // typical wandering speed, CSS pixels per second
 #define DAMPING      0.7f    // how fast a wandering cell forgets its velocity:
@@ -54,6 +56,7 @@ typedef struct {
     Color color;
     float shift;     // degrees of hue per second
     float speed;     // typical wandering speed, CSS pixels per second
+    float chase_speed; // typical chase speed, pixels per second!
     Range appetite;  // pieces of food it takes to get full
     Range fullTime;  // seconds it then stays full
     int toEat;       // pieces left to eat before it is full
@@ -128,6 +131,7 @@ static void InitCells(void)
             c->spin = ARM_SPIN;
         }
         if (c->speed == 0) c->speed = CELL_SPEED;
+        if (c->chase_speed == 0) c->chase_speed = CHASE_SPEED;
         if (c->appetite.mean == 0) c->appetite = APPETITE;
         if (c->fullTime.mean == 0) c->fullTime = FULL_TIME;
         c->toEat = RandomMeal(c);
@@ -186,6 +190,10 @@ static bool IsHungry(const Cell *c)
     return c->fullFor <= 0;
 }
 
+static float Velocity(const Cell *c) {
+    return sqrtf(c->vel.x * c->vel.x + c->vel.y * c->vel.y);
+}
+
 static void Eat(Cell *c, int i)
 {
     RemoveFood(i);
@@ -215,8 +223,8 @@ static void Chase(Cell *c, int i, float dt)
     // Close a fraction of the gap between the current and the wanted velocity,
     // which makes cells curve towards food instead of snapping to it.
     float blend = fminf(1, TURN_RATE*dt);
-    c->vel.x += (CHASE_SPEED*dx/distance - c->vel.x)*blend;
-    c->vel.y += (CHASE_SPEED*dy/distance - c->vel.y)*blend;
+    c->vel.x += (c->chase_speed*dx/distance - c->vel.x)*blend;
+    c->vel.y += (c->chase_speed*dy/distance - c->vel.y)*blend;
 }
 
 static void UpdateCell(Cell *c, float dt)
@@ -268,6 +276,7 @@ static void Collide(Cell *a, Cell *b)
     b->vel.x += n.x*kick*shareB;
     b->vel.y += n.y*kick*shareB;
 }
+
 
 static void DrawTankGrid(void)
 {
@@ -335,13 +344,42 @@ static int HoveredCell(void)
     return -1;
 }
 
-static void DrawName(const Cell *c)
-{
-    int size = (int)(NAME_SIZE*scale);
-    float x = c->pos.x*scale - MeasureText(c->name, size)/2.0f;
-    float y = (c->pos.y - Reach(c) - 4)*scale - size;
-    if (y < 0) y = (c->pos.y + Reach(c) + 4)*scale;   // no room above: go below
-    DrawText(c->name, (int)x, (int)y, size, INK);
+static void DrawCellInfo(const Cell *c){
+    int name_size = (int)(NAME_SIZE*scale);
+    int info_size = (int)(OTHER_INFO_SIZE*scale);
+
+    int pad = (int)(6*scale);    // between the border and the text
+    int gap = (int)(4*scale);    // between lines, and between box and cell
+
+    const char* speed_info = TextFormat("speed: %.0f", Velocity(c));
+    const char* hungry_info = IsHungry(c) ? TextFormat("hungry: %d to eat", c->toEat)
+                                          : TextFormat("full: %.0f s", ceilf(c->fullFor));
+
+    // The box fits the widest line.
+    int text_width = MeasureText(c->name, name_size);
+    text_width = (int)fmaxf(text_width, MeasureText(speed_info, info_size));
+    text_width = (int)fmaxf(text_width, MeasureText(hungry_info, info_size));
+    int w = text_width + 2*pad;
+    int h = name_size + 2*(gap + info_size) + 2*pad;
+
+    // Centered above the cell, or below it if there is no room above.
+    int x = (int)(c->pos.x*scale) - w/2;
+    int y = (int)((c->pos.y - Reach(c))*scale) - gap - h;
+    if (y < 0) y = (int)((c->pos.y + Reach(c))*scale) + gap;
+    if (x > GetScreenWidth() - w) x = GetScreenWidth() - w;   // stay inside the tank
+    if (x < 0) x = 0;
+
+    DrawRectangle(x, y, w, h, RAYWHITE);
+    DrawRectangleLinesEx((Rectangle){ x, y, w, h }, scale, INK);
+
+    // Write the lines from top to bottom, moving y down after each one.
+    x += pad;
+    y += pad;
+    DrawText(c->name, x, y, name_size, INK);
+    y += name_size + gap;
+    DrawText(speed_info, x, y, info_size, INK);
+    y += info_size + gap;
+    DrawText(hungry_info, x, y, info_size, INK);
 }
 
 #ifdef __EMSCRIPTEN__
@@ -415,7 +453,7 @@ static void Frame(void)
     DrawFPS(0.9f*width*scale,0.1*height*scale);
     for (int i = 0; i < foodCount; i++) DrawFood(&food[i]);
     for (int i = 0; i < CELL_COUNT; i++) DrawCell(&cells[i]);
-    if (hovered >= 0) DrawName(&cells[hovered]);
+    if (hovered >= 0) DrawCellInfo(&cells[hovered]);
     EndDrawing();
 }
 
