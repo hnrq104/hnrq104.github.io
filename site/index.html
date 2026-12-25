@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aquário</title>
+<style>
+  html { background: #eaf4f4; }   /* keep in sync with WATER in src/main.c */
+  body { margin: 0; color: #1c2b2b; font: 1.1rem/1.6 Georgia, serif; }
+  main { max-width: 22rem; padding: 3rem 2.5rem; }
+  /* !important: the GLFW layer writes inline sizes on the canvas */
+  #canvas {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    width: 100% !important; height: 100% !important;
+  }
+</style>
+</head>
+<body>
+<canvas id="canvas" aria-hidden="true"></canvas>
+<main>
+  <h1>aquário</h1>
+  <p>A small tank of cells. Mathematics coming soon.</p>
+</main>
+<script>
+  // The GLFW layer swallows keys such as Tab for the whole window. The tank
+  // needs no keyboard, so hide key events from it and leave the page usable.
+  for (const type of ['keydown', 'keypress', 'keyup'])
+    window.addEventListener(type, e => e.stopImmediatePropagation(), true);
+
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    reducedMotion: matchMedia('(prefers-reduced-motion: reduce)'),
+  };
+</script>
+<script async src="aquario.js"></script>
+</body>
+</html>
