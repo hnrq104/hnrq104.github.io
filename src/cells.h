@@ -2,31 +2,142 @@
 //
 //   .name     shown on hover
 //   .color    body and arms: { red, green, blue, 255 }
-//   .accent   second color, used by the pattern
-//   .pattern  SOLID, SPOTS, STRIPES or RINGS
-//   .shift    color shift: degrees around the color wheel per second
-//             (10 = back to the start after 36 s; greys have no hue to shift)
-//
-// Optional, chosen for you when left out:
-//   .radius   size (CELL_RADIUS)
-//   .pos      starting place (random)
-//   .speed    typical wandering speed (CELL_SPEED)
-//
-// Hunger, also optional. Each is { mean, spread }, and a new value is drawn
-// every time, uniformly between mean - spread and mean + spread:
-//   .appetite pieces of food it takes to get full (APPETITE)
-//   .fullTime seconds it then stays full (FULL_TIME)
 
 static Cell cells[] = {
-    { .name = "Eduardo", .color = { 120, 190, 180, 255 },
-      .pos = { 100, 100 } },
-    // always hungry: eats a lot, and is soon back for more
-    { .name = "B", .color = { 235, 150, 130, 255 },
-      .appetite = { 4, 1 }, .fullTime = { 5, 2 } },
-    // one bite lasts a long time
-    { .name = "C", .color = { 150, 140, 210, 255 },
-      .fullTime = { 45, 10 } },
-    // big and slow
-    { .name = "D", .color = { 225, 185,  90, 255 }, .radius = 24,
-      .speed = 15, .appetite = { 2, 1 }, .fullTime = { 20, 5 } },
+	
+	/*
+	Eduardo
+	Marrom escuro
+	Come muito pouquinho
+	Siesta enorme pq tem preguiça de comer
+	Muito ativo quando sem fome
+	Pequeno
+	Vai devagar com fome
+	*/
+	{ 
+		.name = "Eduardo", 
+		.color = { 45, 26, 0, 255 },
+		.radius = 10, 
+	  	.appetite = {1 , 0}, 
+	  	.fullTime = {30, 10},
+	  	.speed = 60,
+	  	.chase_speed = 40 
+	},
+
+	/*
+	Renato
+	Verde Claro (mas troca de cor)
+	Come pouco
+	tem um shift
+	roda mais rápido que os outros
+	*/
+	{
+	  	.name = "Renato", 
+	  	.color = { 0, 230, 60, 255 },
+	  	.appetite = { 1, 1 },
+		.shift = 3,
+		.spin = 0.6
+	},
+	
+	
+	/*
+	Gabriel
+	Azul
+	Grandinho
+	Adora Siesta
+	*/
+	{ 
+		.name = "Gabriel", 
+		.color = { 60, 80, 255, 255 },
+	  	.fullTime = { 30, 5 }, 
+		.radius = 20,
+	},
+	
+	
+	/*
+	Dio
+	Rubro escuro
+	Muito parado depois de comer
+	Corre rápido
+	*/
+	{ 
+		.name = "Dio", 
+		.color = { 160, 0,  0, 255 }, 
+	  	.speed = 10, 
+		.chase_speed = 80,
+	},
+
+
+	/*
+	Mayumi
+	Rosa avermelhado
+	Um pouco menor
+	Corre muito atrás de comida
+	Come pouco toda hora
+	*/
+	{
+		.name = "Mayumi",
+		.color = {255, 0, 100, 255},
+		.chase_speed = 120,
+		.fullTime = {10, 3},
+		.appetite = {1, 0},
+		.spin = 0.6,
+		.chase_spin = 3.5,
+		.radius = 13,
+	},
+
+
+	/*
+	Sebastião
+	Colorido rápido
+	pequeno também
+	corre super rápido
+	fica satisfeito
+	*/
+	{
+		.name = "Sebastiao",
+		.color = {120, 100, 200, 255},
+		.speed = 20,
+		.chase_speed = 130,
+		.spin = 0.8,
+		.chase_spin = 3.,
+		.fullTime = { 50, 10 },
+		.appetite = {1, 1},
+		.shift = 43,
+		.radius = 10,
+	},
+
+
+	/*
+	Bruno
+	pequeno também
+	corre rápido
+	*/
+	{
+		.name = "Bruno",
+		.color = {50, 60, 50, 255},
+		.speed = 40,
+		.chase_speed = 80,
+		.spin = 0.5,
+		.chase_spin = 2.,
+		.radius = 10,
+	},
+
+
+	/*
+	Eric
+	Verde
+	Grande
+	Bem Rapido
+	*/
+	{ 
+		.name = "Eric", 
+		.color = { 0, 255, 0, 255 },
+	  	.fullTime = { 40, 5 },
+		.chase_speed = 100,
+		.radius = 22,
+	},
+
+	
+
 };
