@@ -42,8 +42,6 @@
 #define FOOD_COLOR   (Color){ 214, 110, 80, 255 }
 #define MAX_FOOD     64
 
-typedef enum { SOLID, SPOTS, STRIPES, RINGS } Pattern;
-
 typedef struct { float mean, spread; } Range;   // uniform on mean +- spread
 
 typedef struct {
@@ -54,8 +52,6 @@ typedef struct {
     float spin;
     float phase;     // so that cells don't wave in unison
     Color color;
-    // Color accent;    // second color, used by the pattern
-    Pattern pattern;
     float shift;     // degrees of hue per second
     float speed;     // typical wandering speed, CSS pixels per second
     Range appetite;  // pieces of food it takes to get full
@@ -289,25 +285,6 @@ static void DrawFood(const Food *f)
     DrawCircleV((Vector2){ f->pos.x*scale, f->pos.y*scale }, FOOD_RADIUS*grow*scale, FOOD_COLOR);
 }
 
-// A sine wave travelling outwards along the direction `angle`.
-static void DrawArm(Vector2 center, float r, float angle, float phase, Color color)
-{
-    Vector2 points[ARM_POINTS];
-    float dx = cosf(angle), dy = sinf(angle);
-    for (int i = 0; i < ARM_POINTS; i++) {
-        float t = (float)i/(ARM_POINTS - 1);        // 0 at the body, 1 at the tip
-        float along = r*(0.95f + ARM_LENGTH*t);
-        float side = r*ARM_SWING*fminf(1, 3*t)*sinf(9*t - ARM_SPEED*elapsed + phase);
-        points[i] = (Vector2){ center.x + along*dx - side*dy,
-                               center.y + along*dy + side*dx };
-    }
-    // Two loops, not one: raylib groups shapes of the same kind into a single
-    // GPU command, and alternating lines and circles would break up the groups.
-    for (int i = 1; i < ARM_POINTS; i++)
-        DrawLineEx(points[i - 1], points[i], r*ARM_WIDTH, color);
-    for (int i = 1; i < ARM_POINTS; i++)
-        DrawCircleSector(points[i], r*ARM_WIDTH/2, 0, 360, 12, color);   // round joint
-}
 
 static void DrawStraightArm(Vector2 center, float r, float angle, Color color){
     const float dx = cosf(angle), dy = sinf(angle);
@@ -328,70 +305,21 @@ static Color ShiftHue(Color color, float degrees)
     return ColorFromHSV(hue, hsv.y, hsv.z);
 }
 
-// Fill the slice of a circle between heights y0 and y1 (-1 = top, 1 = bottom).
-// static void DrawStripe(Vector2 p, float r, float y0, float y1, Color color)
-// {
-//     enum { STEPS = 6 };
-//     Vector2 strip[2*(STEPS + 1)];
-//     for (int i = 0; i <= STEPS; i++) {
-//         float y = y0 + (y1 - y0)*i/STEPS;
-//         float x = sqrtf(1 - y*y);        // half the circle's width at height y
-//         strip[2*i]     = (Vector2){ p.x + r*x, p.y + r*y };
-//         strip[2*i + 1] = (Vector2){ p.x - r*x, p.y + r*y };
-//     }
-//     DrawTriangleStrip(strip, 2*(STEPS + 1), color);
-// }
-
-// static void DrawPattern(Pattern pattern, Vector2 p, float r, Color color, Color accent)
-// {
-//     // Spots as x, y, size, relative to the radius and placed around the eyes.
-//     static const Vector3 spots[] = {
-//         { 0.00f, 0.58f, 0.17f }, { -0.50f, 0.42f, 0.13f }, { 0.55f, 0.36f, 0.15f },
-//         { -0.22f, -0.68f, 0.13f }, { 0.33f, -0.66f, 0.18f }, { -0.80f, 0.12f, 0.09f },
-//     };
-
-//     switch (pattern) {
-//     case SOLID:
-//         break;
-//     case SPOTS:
-//         for (int i = 0; i < (int)(sizeof spots / sizeof spots[0]); i++)
-//             DrawCircleV((Vector2){ p.x + r*spots[i].x, p.y + r*spots[i].y }, r*spots[i].z, accent);
-//         break;
-//     case STRIPES:
-//         DrawStripe(p, r, -0.80f, -0.52f, accent);
-//         DrawStripe(p, r, 0.20f, 0.45f, accent);
-//         DrawStripe(p, r, 0.65f, 0.85f, accent);
-//         break;
-//     case RINGS:
-//         DrawCircleV(p, 0.80f*r, accent);
-//         DrawCircleV(p, 0.60f*r, color);
-//         DrawCircleV(p, 0.40f*r, accent);
-//         break;
-//     }
-// }
-
 static void DrawCell(const Cell *c)
 {
     Vector2 p = { c->pos.x*scale, c->pos.y*scale };
     float r = c->radius*scale;
     Color color = ShiftHue(c->color, c->shift*elapsed);
-    // Color accent = ShiftHue(c->accent, c->shift*elapsed);
 
     for (int i = 0; i < ARM_COUNT; i++)
         // DrawArm(p, r, 2*PI*i/ARM_COUNT + ARM_SPIN*elapsed, c->phase + 2*i, color);
         DrawStraightArm(p,r,2*PI*i/ARM_COUNT + ARM_SPIN*elapsed, color);
     DrawCircleV(p, r, color);
-    // DrawPattern(c->pattern, p, r, color, accent);
 
     // The pupils look where the cell is going.
-    // I want the pupils to look random 
-    
     float speed = fmaxf(hypotf(c->vel.x, c->vel.y), 0.001f);
-    // float random_dx = GetRandomValue(0,256)/256.f;
-    // float random_dy = GetRandomValue(0,256)/256.f;
-
     Vector2 look = { 0.1f*r*c->vel.x/speed, 0.1f*r*c->vel.y/speed };
-    // Vector2 look = { 0.1f*r*random_dx, 0.1f*r*random_dy }   ;
+    // Vector2 look = { 0.1f*r*random_dx, 0.1f*r*random_dy };
     for (int side = -1; side <= 1; side += 2) {
         Vector2 eye = { p.x + side*0.36f*r, p.y - 0.15f*r };
         DrawCircleV(eye, 0.33f*r, RAYWHITE);

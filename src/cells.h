@@ -18,13 +18,13 @@
 //   .fullTime seconds it then stays full (FULL_TIME)
 
 static Cell cells[] = {
-    { .name = "A", .color = { 120, 190, 180, 255 }, .pattern = SPOTS, .shift = 10,
+    { .name = "Eduardo", .color = { 120, 190, 180, 255 },
       .pos = { 100, 100 } },
     // always hungry: eats a lot, and is soon back for more
-    { .name = "B", .color = { 235, 150, 130, 255 }, .pattern = STRIPES,
+    { .name = "B", .color = { 235, 150, 130, 255 },
       .appetite = { 4, 1 }, .fullTime = { 5, 2 } },
     // one bite lasts a long time
-    { .name = "C", .color = { 150, 140, 210, 255 }, .pattern = RINGS, .shift = -20,
+    { .name = "C", .color = { 150, 140, 210, 255 },
       .fullTime = { 45, 10 } },
     // big and slow
     { .name = "D", .color = { 225, 185,  90, 255 }, .radius = 24,
