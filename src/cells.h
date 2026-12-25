@@ -10,12 +10,23 @@
 // Optional, chosen for you when left out:
 //   .radius   size (CELL_RADIUS)
 //   .pos      starting place (random)
-//   .vel      speed (random direction)
+//   .speed    typical wandering speed (CELL_SPEED)
+//
+// Hunger, also optional. Each is { mean, spread }, and a new value is drawn
+// every time, uniformly between mean - spread and mean + spread:
+//   .appetite pieces of food it takes to get full (APPETITE)
+//   .fullTime seconds it then stays full (FULL_TIME)
 
 static Cell cells[] = {
     { .name = "A", .color = { 120, 190, 180, 255 }, .pattern = SPOTS, .shift = 10,
-      .pos = { 100, 100 }, .vel = { 15, 12 } },
-    { .name = "B", .color = { 235, 150, 130, 255 }, .pattern = STRIPES },
-    { .name = "C", .color = { 150, 140, 210, 255 }, .pattern = RINGS, .shift = -20 },
-    { .name = "D", .color = { 225, 185,  90, 255 }, .radius = 24 },
+      .pos = { 100, 100 } },
+    // always hungry: eats a lot, and is soon back for more
+    { .name = "B", .color = { 235, 150, 130, 255 }, .pattern = STRIPES,
+      .appetite = { 4, 1 }, .fullTime = { 5, 2 } },
+    // one bite lasts a long time
+    { .name = "C", .color = { 150, 140, 210, 255 }, .pattern = RINGS, .shift = -20,
+      .fullTime = { 45, 10 } },
+    // big and slow
+    { .name = "D", .color = { 225, 185,  90, 255 }, .radius = 24,
+      .speed = 15, .appetite = { 2, 1 }, .fullTime = { 20, 5 } },
 };
