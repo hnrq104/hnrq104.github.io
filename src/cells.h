@@ -79,8 +79,8 @@ static Cell cells[] = {
 		.name = "Mayumi",
 		.color = {255, 0, 100, 255},
 		.chase_speed = 120,
-		.fullTime = {10, 3},
-		.appetite = {1, 1},
+		.fullTime = {8, 3},
+		.appetite = {3, 1},
 		.spin = 0.6,
 		.chase_spin = 3.5,
 		.radius = 13,
@@ -166,4 +166,39 @@ static Cell cells[] = {
 		.chase_speed = 40,
 		.spin = 0.2,
 	},
+
+	//Daqui em dianta deu preguiça de botar tanta customização
+	//mas amo esses amigos tbm ;o
+
+	/*
+	Erick
+	Azul
+	*/
+
+	{
+		.name = "Erick",
+		.color = { 150, 140, 255, 255},
+	},
+
+	/*
+	Jodopodro
+	Branco
+	*/
+
+	{
+		.name = "Jodopodro",
+		.color = {200, 200, 200, 255}
+	},
+
+	/*
+	Gabriel
+	Cinza claro
+	*/
+
+	{
+		.name = "Gabriel",
+		.color = {155, 155, 155, 255}
+	}
+
+
 };
