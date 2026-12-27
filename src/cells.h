@@ -196,7 +196,7 @@ static Cell cells[] = {
 	*/
 
 	{
-		.name = "Gabriel",
+		.name = "DSGab",
 		.color = {155, 155, 155, 255}
 	}
 
