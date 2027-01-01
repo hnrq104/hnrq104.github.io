@@ -198,7 +198,18 @@ static Cell cells[] = {
 	{
 		.name = "DSGab",
 		.color = {155, 155, 155, 255}
-	}
+	},
+	/*
+	Mauricio
+	Marrom Claro
+	Gira rápido
+	*/
+
+	{
+		.name = "Mauricio",
+		.color = {210, 85, 0, 255},
+		.spin = 2,
+	},
 
 
 };
